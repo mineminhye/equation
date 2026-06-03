@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>등식의 성질 가상 실험실</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=300;400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .scale-transition {
+      transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+  </style>
+</head>
+<body class="bg-[#FFFDF9] min-h-screen flex flex-col justify-between text-slate-700 overflow-x-hidden">
+
+  <!-- Header -->
+  <header class="bg-[#FFFBF2] border-b-2 border-[#FCE8C3] py-2.5 px-6 shadow-sm">
+    <div class="max-w-7xl mx-auto flex justify-between items-center gap-4">
+      <div class="flex items-center gap-2">
+        <div class="bg-[#FFAEBC] text-white p-2 rounded-full shadow-md animate-pulse">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-[#9B6B6B] leading-tight">말랑말랑 등식의 성질 저울</h1>
+          <p class="text-[10px] text-amber-600/80">양쪽에 똑같은 마법을 부려 저울의 평형을 지켜주세요!</p>
+        </div>
+      </div>
+      <!-- Mode Selection (Cute Rounded Tabs) -->
+      <div class="flex bg-[#F5EBE6] p-1 rounded-full border border-[#E8DFD8]">
+        <button id="btn-mode-explore" class="px-4 py-1 rounded-full text-xs font-bold transition-all bg-white text-[#9B6B6B] shadow-sm" onclick="switchMode('explore')">
+          자유 놀이터
+        </button>
+        <button id="btn-mode-mission" class="px-4 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-slate-800" onclick="switchMode('mission')">
+          등식 탐정 미션
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content (Tablet Landscape Optimized Layout) -->
+  <main class="flex-grow max-w-7xl mx-auto w-full p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+    
+    <!-- Left: Virtual Balance Scale (7 Cols) -->
+    <div class="md:col-span-7 flex flex-col gap-3 h-full justify-between">
+      
+      <!-- Scale Display Area (Taller Sleek Toy Theme) -->
+      <div class="bg-gradient-to-b from-[#FFFDF9] to-[#FFF9EE] rounded-3xl border-2 border-[#FCE8C3] shadow-inner p-4 flex flex-col items-center justify-between min-h-[350px] relative overflow-hidden flex-grow">
+        
+        <!-- Equal/Unequal Status Indicator (Top Bar) -->
+        <div class="absolute top-3 left-4 right-4 flex justify-between items-center z-10">
+          <div id="status-badge" class="px-4 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md bg-[#D6FFB7] text-[#4F772D] border border-[#B7E4C7]">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#52B788] animate-ping"></span>
+            평형 상태 (좌변 = 우변)
+          </div>
+          <div class="text-[11px] bg-white/80 px-3 py-1 rounded-full border border-amber-200/60 text-amber-700 font-bold shadow-xs">
+            🎈 오늘의 규칙: 공평한 연산
+          </div>
+        </div>
+
+        <!-- Math Equation Visualizer -->
+        <div class="w-full flex justify-between items-center px-4 mt-10 mb-2">
+          <div class="text-center w-5/12">
+            <span class="block text-[10px] text-[#A78A7F] font-bold mb-1">왼쪽 접시 무게 (별사탕)</span>
+            <div id="eq-left-expr" class="text-2xl font-extrabold text-[#755139] bg-[#E8F0FE] px-4 py-2 rounded-2xl border-2 border-[#D2E3FC] shadow-sm font-mono h-16 flex items-center justify-center">6</div>
+          </div>
+          <div class="text-center w-2/12 flex justify-center">
+            <span id="eq-sign" class="text-3xl font-black text-emerald-500 animate-pulse">=</span>
+          </div>
+          <div class="text-center w-5/12">
+            <span class="block text-[10px] text-[#A78A7F] font-bold mb-1">오른쪽 접시 무게 (알사탕)</span>
+            <div id="eq-right-expr" class="text-2xl font-extrabold text-[#755139] bg-[#FFEAEA] px-4 py-2 rounded-2xl border-2 border-[#FFD2D2] shadow-sm font-mono h-16 flex items-center justify-center">6</div>
+          </div>
+        </div>
+
+        <!-- Cute Interactive SVG Scale (Even Taller & More Vertical Clearance) -->
+        <div class="w-full max-w-[460px] h-[210px] relative flex justify-center items-end select-none">
+          <svg viewBox="0 0 500 280" class="w-full h-full">
+            <!-- Background Soft Cloud Elements -->
+            <path d="M 40 240 C 25 240, 15 225, 30 210 C 20 195, 45 180, 60 188 C 75 172, 98 180, 105 195 C 120 195, 128 210, 120 225 Z" fill="#F8F9FA" opacity="0.6" />
+            <path d="M 440 230 C 425 230, 418 215, 432 200 C 425 185, 448 170, 462 178 C 478 162, 500 170, 508 185 C 522 185, 530 200, 522 215 Z" fill="#F8F9FA" opacity="0.6" />
+
+            <!-- Wooden Toy Pillar (Significantly Taller & High Clearance) -->
+            <path d="M 238 240 L 262 240 L 254 50 L 246 50 Z" fill="#E8D8C8" />
+            <rect x="200" y="240" width="100" height="12" rx="5" fill="#D3C1AF" />
+            <circle cx="250" cy="50" r="10" fill="#E8AEB7" />
+            <circle cx="250" cy="50" r="4.5" fill="#FFFDF9" />
+            
+            <!-- Rotating Group -->
+            <g id="scale-beam-group" class="scale-transition" style="transform-origin: 250px 50px;">
+              <!-- Beam (Sleek Wood) -->
+              <line x1="80" y1="50" x2="420" y2="50" stroke="#B5E2FA" stroke-width="6" stroke-linecap="round" />
+              <line x1="84" y1="50" x2="416" y2="50" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+              <!-- Pivot Connections -->
+              <circle cx="80" cy="50" r="4.5" fill="#90E0EF" />
+              <circle cx="420" cy="50" r="4.5" fill="#90E0EF" />
+              
+              <!-- Left Pan Strings & Plate (Soft Mint - Much Longer Suspension) -->
+              <g id="scale-left-pan" class="scale-transition" style="transform-origin: 80px 50px;">
+                <line x1="80" y1="50" x2="45" y2="195" stroke="#A8DADC" stroke-width="1.8" />
+                <line x1="80" y1="50" x2="115" y2="195" stroke="#A8DADC" stroke-width="1.8" />
+                <!-- Slender Elegant Plate Left -->
+                <path d="M 25 195 C 25 210, 135 210, 135 195 Z" fill="#E8F0FE" stroke="#B4C0F9" stroke-width="2" stroke-linejoin="round" />
+                
+                <!-- Items on Left Pan -->
+                <g id="left-pan-items" transform="translate(80, 192)">
+                </g>
+              </g>
+
+              <!-- Right Pan Strings & Plate (Soft Pink - Much Longer Suspension) -->
+              <g id="scale-right-pan" class="scale-transition" style="transform-origin: 420px 50px;">
+                <line x1="420" y1="50" x2="385" y2="195" stroke="#F1A7B4" stroke-width="1.8" />
+                <line x1="420" y1="50" x2="455" y2="195" stroke="#F1A7B4" stroke-width="1.8" />
+                <!-- Slender Elegant Plate Right -->
+                <path d="M 365 195 C 365 210, 475 210, 475 195 Z" fill="#FFEAEA" stroke="#FFCCD5" stroke-width="2" stroke-linejoin="round" />
+                
+                <!-- Items on Right Pan -->
+                <g id="right-pan-items" transform="translate(420, 192)">
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+      </div>
+
+      <!-- Action Log Indicator -->
+      <div class="bg-[#755139] text-[#FDF6F0] p-2.5 rounded-2xl font-mono text-xs flex justify-between items-center shadow-md">
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-[#FFD3B6] animate-ping shrink-0"></span>
+          <span class="text-[#D0B19E]">이야기방:</span>
+          <span id="log-text" class="font-bold truncate text-white">동화 나라 저울이 준비되었어요. 무게를 자유롭게 맞춰보세요!</span>
+        </div>
+        <button onclick="resetScale()" class="text-[#FFF5EB] hover:bg-[#5C3D2E] transition-all ml-2 shrink-0 bg-[#8D6247] px-3 py-1 rounded-xl border border-[#A07255] flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>다시 놓기</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Super-Simplified Cute Control Panel (5 Cols) -->
+    <div class="md:col-span-5 flex flex-col gap-3 h-full justify-between">
+      
+      <!-- Explore Control Panel (2단계 중심 극대 단순화 구성) -->
+      <div id="section-explore" class="bg-white rounded-3xl border-2 border-[#FCE8C3] shadow-sm p-4 flex flex-col gap-3 flex-grow justify-between">
+        
+        <!-- Tab Header -->
+        <div class="flex justify-between items-center border-b border-[#FCE8C3] pb-2">
+          <h2 class="font-extrabold text-sm text-[#755139] flex items-center gap-1.5">
+            <i data-lucide="cookie" class="w-4 h-4 text-[#FFAEBC]"></i>
+            마법의 무게 조절기
+          </h2>
+          <span class="text-[9px] bg-[#FFE5EC] text-[#FF85A1] px-2 py-0.5 rounded-full font-bold">자유 실험실</span>
+        </div>
+
+        <!-- Step 1: Set Magic Value (최상단 배치) -->
+        <div class="bg-[#FFFBF2] p-3 rounded-2xl border border-[#FCE8C3]">
+          <span class="block text-[10px] font-bold text-[#A78A7F] uppercase tracking-wider mb-2 text-center">🪄 1단계: 마법의 수치 결정하기</span>
+          <div class="flex items-center justify-center gap-3">
+            <span class="text-xs font-bold text-[#755139]">변화시킬 무게:</span>
+            <input type="number" id="op-value" value="2" min="1" max="10" class="w-24 text-center bg-white border-2 border-[#FCE8C3] rounded-xl py-2 font-black text-[#755139] font-mono text-base focus:outline-none focus:border-[#FFAEBC] shadow-xs">
+          </div>
+        </div>
+
+        <!-- Step 2: Apply Math Wizardry (Operators) -->
+        <div class="border-t border-[#FCE8C3] pt-2">
+          <span class="block text-[10px] font-bold text-[#A78A7F] uppercase tracking-wider mb-2 text-center">🧁 2단계: 양쪽에 가할 연산(마법) 선택</span>
+          
+          <div class="grid grid-cols-4 gap-2 mb-2">
+            <button id="op-add" onclick="setOpType('add')" class="py-2.5 rounded-xl font-bold text-xs bg-[#FFD3B6] text-[#755139] shadow-sm flex flex-col items-center border border-[#FCE8C3] transition-all">
+              <span class="text-lg font-black">+</span>
+              <span class="text-[9px]">더하기</span>
+            </button>
+            <button id="op-sub" onclick="setOpType('sub')" class="py-2.5 rounded-xl font-bold text-xs bg-[#FFF5EB] text-slate-500 hover:bg-[#FFD3B6]/30 flex flex-col items-center border border-slate-100 transition-all">
+              <span class="text-lg font-black">-</span>
+              <span class="text-[9px]">빼기</span>
+            </button>
+            <button id="op-mul" onclick="setOpType('mul')" class="py-2.5 rounded-xl font-bold text-xs bg-[#FFF5EB] text-slate-500 hover:bg-[#FFD3B6]/30 flex flex-col items-center border border-slate-100 transition-all">
+              <span class="text-lg font-black">×</span>
+              <span class="text-[9px]">곱하기</span>
+            </button>
+            <button id="op-div" onclick="setOpType('div')" class="py-2.5 rounded-xl font-bold text-xs bg-[#FFF5EB] text-slate-500 hover:bg-[#FFD3B6]/30 flex flex-col items-center border border-slate-100 transition-all">
+              <span class="text-lg font-black">÷</span>
+              <span class="text-[9px]">나누기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Target Select and Execute (하단 배치) -->
+        <div class="border-t border-[#FCE8C3] pt-2">
+          <span class="block text-[10px] font-bold text-[#A78A7F] uppercase tracking-wider mb-2 text-center">🎯 3단계: 누구에게 마법을 적용할까요?</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="applyOp('left')" class="bg-[#E8F0FE] hover:bg-blue-100 text-blue-700 py-2.5 rounded-xl text-xs font-bold border border-[#D2E3FC] transition-all shadow-xs">왼쪽만</button>
+            <button onclick="applyOp('both')" class="bg-[#FFAEBC] hover:bg-[#FF85A1] text-white py-2.5 rounded-xl text-xs font-black shadow-md col-span-2 flex items-center justify-center gap-1 transition-all">
+              <i data-lucide="sparkle" class="w-4 h-4"></i>
+              <span>양쪽 똑같이!</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 mt-1.5">
+            <button onclick="applyOp('right')" class="bg-[#FFEAEA] hover:bg-red-100 text-red-600 py-1.5 rounded-xl text-[10px] font-bold border border-[#FFD2D2] transition-all shadow-xs">오른쪽만</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segment 2: Guided Missions -->
+      <div id="section-mission" class="hidden bg-white rounded-3xl border-2 border-[#FCE8C3] shadow-sm p-4 flex flex-col gap-3 flex-grow justify-between">
+        <div class="flex justify-between items-center border-b border-[#FCE8C3] pb-1.5">
+          <h2 class="font-extrabold text-sm text-[#755139] flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4 text-[#FFAEBC]"></i>
+            등식의 성질 미션 훈련소
+          </h2>
+          <span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-bold">미션</span>
+        </div>
+
+        <!-- Mission Selector -->
+        <div class="grid grid-cols-4 gap-1">
+          <button id="m-btn-1" onclick="loadMission(1)" class="py-1 rounded-full border-2 border-[#FCE8C3] bg-[#FFFBF2] text-[#755139] font-bold text-[10px] shadow-sm">미션 1</button>
+          <button id="m-btn-2" onclick="loadMission(2)" class="py-1 rounded-full border border-slate-200 text-slate-500 font-bold text-[10px]">미션 2</button>
+          <button id="m-btn-3" onclick="loadMission(3)" class="py-1 rounded-full border border-slate-200 text-slate-500 font-bold text-[10px]">미션 3</button>
+          <button id="m-btn-4" onclick="loadMission(4)" class="py-1 rounded-full border border-slate-200 text-slate-500 font-bold text-[10px]">미션 4</button>
+        </div>
+
+        <!-- Mission Description Card -->
+        <div class="bg-[#FFFDF9] rounded-2xl p-3 border border-[#FCE8C3]/80">
+          <h3 id="mission-title" class="font-bold text-xs text-[#755139] mb-0.5">미션 1: 양쪽을 똑같이 무겁게!</h3>
+          <p id="mission-desc" class="text-[11px] text-slate-600 leading-relaxed mb-2">
+            현재 왼쪽에 5, 오른쪽에 5가 예쁘게 놓여 있습니다. 등식의 성질을 이용해서 양쪽에 <strong>똑같이 3을 더해서</strong> 평형 상태의 8을 만들어 보세요!
+          </p>
+          <div class="bg-[#FFFBF2] p-2 rounded-xl border border-amber-100 text-[10px] text-[#A78A7F] flex flex-col gap-0.5 font-bold shadow-xs">
+            <div>목표 무게: <span class="font-extrabold text-[#FFAEBC]">양쪽 모두 8g</span></div>
+            <div>현재 현황: <span id="mission-status" class="font-bold text-amber-500">도전 중!</span></div>
+          </div>
+        </div>
+
+        <!-- Mission Controls -->
+        <div>
+          <div class="flex gap-1.5 mb-2">
+            <button onclick="applyMissionAction('add')" id="m-act-add" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-[10px] font-bold text-slate-600 transition-all">+ 더하기</button>
+            <button onclick="applyMissionAction('sub')" id="m-act-sub" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-[10px] font-bold text-slate-600 transition-all">- 빼기</button>
+            <button onclick="applyMissionAction('mul')" id="m-act-mul" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-[10px] font-bold text-slate-600 transition-all">× 곱하기</button>
+            <button onclick="applyMissionAction('div')" id="m-act-div" class="flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-[10px] font-bold text-slate-600 transition-all">÷ 나누기</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] text-slate-400 font-bold shrink-0">마법 수치:</span>
+            <input type="number" id="mission-input-val" value="3" min="1" max="10" class="w-14 text-center bg-slate-50 border-2 border-[#FCE8C3] rounded-lg py-1 font-bold font-mono text-xs">
+            <button onclick="executeMissionAction()" class="flex-grow bg-[#FFAEBC] hover:bg-[#FF85A1] text-white font-bold py-1.5 rounded-xl text-xs shadow-md flex items-center justify-center gap-1 transition-all">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>양쪽에 일괄 적용!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Super Easy Guiding Message -->
+      <div class="bg-[#FFFBF2] text-[#755139] p-3 rounded-2xl shadow-xs border-2 border-[#FCE8C3] flex gap-2 w-full">
+        <div class="bg-[#FFAEBC] text-white p-1.5 rounded-full h-fit shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        </div>
+        <div class="text-[10px] leading-relaxed">
+          <span class="font-extrabold block text-[#9B6B6B] text-[10.5px] mb-0.5">등식의 수호자가 속삭이는 비밀!</span>
+          <p id="tip-content">처음에 저울이 평형을 이루고 있었다면, 양쪽에 완벽하게 공평한 계산을 해줄 때에만 저울이 균형을 잃지 않는답니다.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#FFFBF2] border-t-2 border-[#FCE8C3] py-2 px-6 text-center text-[9px] text-[#A78A7F] font-bold">
+    <div class="max-w-7xl mx-auto">
+      [초등-중학 연계 수감각 교구] 등식의 성질 탐구 실험실 | © 2026 Middle School Mathematics Studio
+    </div>
+  </footer>
+
+  <!-- Notification Modal -->
+  <div id="modal-alert" class="hidden fixed inset-0 bg-[#755139]/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border-4 border-[#FCE8C3] flex flex-col items-center text-center gap-4">
+      <div id="modal-icon-bg" class="p-3 rounded-full bg-[#E8F0FE] text-indigo-500">
+        <i id="modal-icon" data-lucide="smile" class="w-10 h-10"></i>
+      </div>
+      <div>
+        <h3 id="modal-title" class="font-extrabold text-lg text-[#755139]">우와, 성공이에요!</h3>
+        <p id="modal-desc" class="text-xs text-slate-500 mt-1 leading-relaxed font-semibold">양쪽에 공평하게 마법을 잘 적용해 주었군요.</p>
+      </div>
+      <button onclick="closeModal()" class="w-full bg-[#FFAEBC] hover:bg-[#FF85A1] text-white font-extrabold py-2.5 rounded-2xl text-sm shadow-sm transition-all">
+        확인하기
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // State Variables
+    let currentMode = 'explore';
+    
+    // Pure numerical weight representation
+    let leftWeight = 6;
+    let rightWeight = 6;
+    
+    // Active Mission info
+    let activeMissionNum = 1;
+    const missions = {
+      1: {
+        title: "미션 1: 양쪽을 똑같이 무겁게!",
+        desc: "현재 왼쪽에 5, 오른쪽에 5가 예쁘게 놓여 있습니다. 등식의 성질을 이용해서 양쪽에 <strong>똑같이 3을 더해서</strong> 평형 상태의 8을 만들어 보세요!",
+        left: 5,
+        right: 5,
+        targetLeft: 8,
+        targetRight: 8,
+        operation: 'add',
+        opValue: 3
+      },
+      2: {
+        title: "미션 2: 양쪽을 똑같이 가볍게!",
+        desc: "현재 왼쪽에 12, 오른쪽에 12의 무거운 무게가 있습니다. 나누기 성질을 이용하여 양쪽을 <strong>똑같이 3으로 나눠서</strong> 무게를 4로 줄여보세요!",
+        left: 12,
+        right: 12,
+        targetLeft: 4,
+        targetRight: 4,
+        operation: 'div',
+        opValue: 3
+      },
+      3: {
+        title: "미션 3: 불평등한 저울 구하기?",
+        desc: "현재 왼쪽에 10, 오른쪽에 6이 있어 기울어져 있습니다. <strong>양쪽에 똑같은 마법 연산</strong>을 가해서 어떻게든 평형을 이뤄보세요! 과연 가능할까요?",
+        left: 10,
+        right: 6,
+        targetLeft: null, 
+        targetRight: null,
+        operation: 'add',
+        opValue: 2
+      },
+      4: {
+        title: "미션 4: 완벽한 반 토막 내기!",
+        desc: "현재 양쪽에 14씩 올려져 있습니다. 곱셈의 법칙 또는 나눗셈의 법칙을 이용해 양쪽을 <strong>동시에 절반(즉, 무게 7)</strong>으로 쪼개보세요!",
+        left: 14,
+        right: 14,
+        targetLeft: 7,
+        targetRight: 7,
+        operation: 'div',
+        opValue: 2
+      }
+    };
+
+    let selectedOpType = 'add';
+    let selectedMissionOp = 'add';
+
+    window.onload = function() {
+      lucide.createIcons();
+      updateScaleUI();
+    };
+
+    function switchMode(mode) {
+      currentMode = mode;
+      
+      const exploreBtn = document.getElementById('btn-mode-explore');
+      const missionBtn = document.getElementById('btn-mode-mission');
+      const exploreSection = document.getElementById('section-explore');
+      const missionSection = document.getElementById('section-mission');
+
+      if (mode === 'explore') {
+        exploreBtn.className = "px-4 py-1 rounded-full text-xs font-bold transition-all bg-white text-[#9B6B6B] shadow-sm";
+        missionBtn.className = "px-4 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-slate-800";
+        exploreSection.classList.remove('hidden');
+        missionSection.classList.add('hidden');
+        resetScale();
+      } else {
+        missionBtn.className = "px-4 py-1 rounded-full text-xs font-bold transition-all bg-white text-[#9B6B6B] shadow-sm";
+        exploreBtn.className = "px-4 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-slate-800";
+        missionSection.classList.remove('hidden');
+        exploreSection.classList.add('hidden');
+        loadMission(activeMissionNum);
+      }
+    }
+
+    function setOpType(type) {
+      selectedOpType = type;
+      const types = ['add', 'sub', 'mul', 'div'];
+      types.forEach(t => {
+        const btn = document.getElementById(`op-${t}`);
+        if (t === type) {
+          btn.className = "py-2 rounded-xl font-bold text-xs bg-[#FFD3B6] text-[#755139] shadow-sm flex flex-col items-center border border-[#FCE8C3] transition-all";
+        } else {
+          btn.className = "py-2 rounded-xl font-bold text-xs bg-[#FFF5EB] text-slate-500 hover:bg-[#FFD3B6]/30 flex flex-col items-center border border-slate-100 transition-all";
+        }
+      });
+    }
+
+    function applyOp(side) {
+      const val = parseFloat(document.getElementById('op-value').value);
+      if (isNaN(val) || val <= 0) {
+        showCustomAlert("앗! 오류 발생", "1 이상의 알맞은 숫자를 마법의 수치 칸에 입력해 주세요.", "error");
+        return;
+      }
+
+      if (selectedOpType === 'div' && val === 0) {
+        showCustomAlert("수학적 마법 오류!", "0으로 나누는 마법은 부릴 수 없어요! 수학 나라가 엉망진창이 됩니다.", "error");
+        return;
+      }
+
+      if (side === 'left' || side === 'both') {
+        leftWeight = performMath(leftWeight, selectedOpType, val);
+      }
+      if (side === 'right' || side === 'both') {
+        rightWeight = performMath(rightWeight, selectedOpType, val);
+      }
+
+      let opSymbol = { 'add': '+', 'sub': '-', 'mul': '×', 'div': '÷' }[selectedOpType];
+      writeLog(`${side === 'both' ? '양쪽 접시에 동시에' : side === 'left' ? '왼쪽 접시에만' : '오른쪽 접시에만'} [ ${opSymbol} ${val} ] 마법을 부렸습니다.`);
+      updateScaleUI();
+    }
+
+    function performMath(currentVal, op, factor) {
+      if (op === 'add') return currentVal + factor;
+      if (op === 'sub') return Math.max(0, currentVal - factor);
+      if (op === 'mul') return currentVal * factor;
+      if (op === 'div') return parseFloat((currentVal / factor).toFixed(2));
+      return currentVal;
+    }
+
+    function writeLog(text) {
+      document.getElementById('log-text').textContent = text;
+    }
+
+    function resetScale() {
+      if (currentMode === 'explore') {
+        leftWeight = 6;
+        rightWeight = 6;
+        writeLog("저울 위에 달콤한 미니 젤리들이 다시 예쁘게 채워졌습니다.");
+      } else {
+        loadMission(activeMissionNum);
+      }
+      updateScaleUI();
+    }
+
+    // Mathematical exact fraction representation logic for middle school pedagogy
+    function getFractionStr(val) {
+      const eps = 0.01;
+      // Scan denominators from 1 to 20 to find an exact fraction match
+      for (let d = 1; d <= 20; d++) {
+        let n = Math.round(val * d);
+        if (Math.abs(val - n / d) < eps) {
+          if (d === 1) {
+            return `<span class="text-3xl font-black">${n}</span>`;
+          }
+          // Simplify fraction using GCD
+          const gcd = (a, b) => b ? gcd(b, a % b) : a;
+          let g = gcd(n, d);
+          n /= g;
+          d /= g;
+          return `<span class="inline-flex items-center justify-center align-middle">
+            <span class="flex flex-col items-center text-center leading-none mx-0.5">
+              <span class="border-b-2 border-[#755139] pb-1 px-3 font-black text-2xl">${n}</span>
+              <span class="pt-1 px-3 font-black text-2xl">${d}</span>
+            </span>
+          </span>`;
+        }
+      }
+      // Fallback
+      return `<span class="text-3xl font-black">${val.toFixed(2)}</span>`;
+    }
+
+    function updateScaleUI() {
+      // Apply exact fractional rendering to indicators
+      document.getElementById('eq-left-expr').innerHTML = getFractionStr(leftWeight);
+      document.getElementById('eq-right-expr').innerHTML = getFractionStr(rightWeight);
+
+      const diff = leftWeight - rightWeight;
+      const sign = document.getElementById('eq-sign');
+      const badge = document.getElementById('status-badge');
+      
+      let angle = 0;
+      const tolerance = 0.01;
+      
+      if (diff > tolerance) {
+        angle = Math.min(18, diff * 1.5);
+        sign.textContent = ">";
+        sign.className = "text-3xl font-black text-rose-500 animate-bounce";
+        badge.className = "px-4 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md bg-rose-50 text-rose-700 border border-rose-200";
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>왼쪽으로 쏠렸어요 (좌변 > 우변)`;
+      } else if (diff < -tolerance) {
+        angle = Math.max(-18, diff * 1.5);
+        sign.textContent = "<";
+        sign.className = "text-3xl font-black text-rose-500 animate-bounce";
+        badge.className = "px-4 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md bg-rose-50 text-rose-700 border border-rose-200";
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>오른쪽으로 쏠렸어요 (좌변 < 우변)`;
+      } else {
+        angle = 0;
+        sign.textContent = "=";
+        sign.className = "text-3xl font-black text-emerald-500";
+        badge.className = "px-4 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md bg-[#D6FFB7] text-[#4F772D] border border-[#B7E4C7]";
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-[#52B788] animate-pulse"></span>평형 상태 (좌변 = 우변)`;
+      }
+
+      document.getElementById('scale-beam-group').style.transform = `rotate(${angle}deg)`;
+      document.getElementById('scale-left-pan').style.transform = `rotate(${-angle}deg)`;
+      document.getElementById('scale-right-pan').style.transform = `rotate(${-angle}deg)`;
+
+      // Left is ALWAYS cute 2x size Star Candies, Right is ALWAYS cute 2x size Wrapped Candies
+      renderTrayItems('left-pan-items', leftWeight, '#FFE5EC', '#FF85A1', 'star');
+      renderTrayItems('right-pan-items', rightWeight, '#E0F2FE', '#0284C7', 'candy');
+
+      if (currentMode === 'mission') {
+        checkMissionStatus();
+      }
+    }
+
+    function renderTrayItems(elementId, weight, bg, border, type) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+
+      const count = Math.min(25, Math.ceil(weight));
+      let idx = 0;
+      
+      if (type === 'star') {
+        const cols = 5; // Width-adjusted column scale (No overlapping)
+        for (let i = 0; i < count; i++) {
+          const xOffset = -38 + (idx * 19);
+          const yOffset = -20 - (Math.floor(i / cols) * 20); // Sufficient vertical gap
+          const block = createCuteItemSVG('star', xOffset, yOffset, bg, border);
+          
+          if ((i + 1) % cols === 0) idx = 0;
+          else idx++;
+          container.appendChild(block);
+        }
+      } else {
+        const cols = 4; // Clear wrapped candy column scale (Slightly wider base of 4 cols to prevent towering)
+        for (let i = 0; i < count; i++) {
+          const xOffset = -35 + (idx * 20); // Spaced perfectly inside plate bounds
+          const yOffset = -20 - (Math.floor(i / cols) * 19); 
+          const block = createCuteItemSVG('candy', xOffset, yOffset, bg, border);
+          
+          if ((i + 1) % cols === 0) idx = 0;
+          else idx++;
+          container.appendChild(block);
+        }
+      }
+    }
+
+    function createCuteItemSVG(type, x, y, bg, border) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("transform", `translate(${x}, ${y})`);
+
+      if (type === "candy") {
+        // Left wrapper wing (Clean Traditional Triangular Tie, No fish tail curve)
+        const wing1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        wing1.setAttribute("d", "M 9 12 L 2 6 L 4 12 L 2 18 Z");
+        wing1.setAttribute("fill", bg);
+        wing1.setAttribute("stroke", border);
+        wing1.setAttribute("stroke-width", "2");
+        wing1.setAttribute("stroke-linejoin", "round");
+        g.appendChild(wing1);
+
+        // Right wrapper wing (Clean Traditional Triangular Tie)
+        const wing2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        wing2.setAttribute("d", "M 23 12 L 30 6 L 28 12 L 30 18 Z");
+        wing2.setAttribute("fill", bg);
+        wing2.setAttribute("stroke", border);
+        wing2.setAttribute("stroke-width", "2");
+        wing2.setAttribute("stroke-linejoin", "round");
+        g.appendChild(wing2);
+
+        // Center sweet candy ball
+        const ball = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        ball.setAttribute("cx", "16");
+        ball.setAttribute("cy", "12");
+        ball.setAttribute("r", "8");
+        ball.setAttribute("fill", bg);
+        ball.setAttribute("stroke", border);
+        ball.setAttribute("stroke-width", "2");
+        g.appendChild(ball);
+
+        // Soft white highlight shine curve
+        const shine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        shine.setAttribute("d", "M 12 9 A 5 5 0 0 1 18 7");
+        shine.setAttribute("stroke", "#FFF");
+        shine.setAttribute("stroke-width", "2");
+        shine.setAttribute("stroke-linecap", "round");
+        shine.setAttribute("fill", "none");
+        g.appendChild(shine);
+
+        // Simple Decorative Stripes inside candy (Traditional confectionery striped print)
+        const stripe1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        stripe1.setAttribute("d", "M 13 16 L 19 8");
+        stripe1.setAttribute("stroke", border);
+        stripe1.setAttribute("stroke-width", "1.5");
+        stripe1.setAttribute("stroke-linecap", "round");
+        g.appendChild(stripe1);
+
+        const stripe2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        stripe2.setAttribute("d", "M 10 12 L 14 7");
+        stripe2.setAttribute("stroke", border);
+        stripe2.setAttribute("stroke-width", "1.5");
+        stripe2.setAttribute("stroke-linecap", "round");
+        g.appendChild(stripe2);
+
+      } else {
+        // Star Candy (Symmetric puffy Konpeito star)
+        const star = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        star.setAttribute("d", "M 14 2 L 17.5 9.5 L 25 11 L 19.5 16.5 L 21 24 L 14 20 L 7 24 L 8.5 16.5 L 3 11 L 10.5 9.5 Z");
+        star.setAttribute("fill", bg);
+        star.setAttribute("stroke", border);
+        star.setAttribute("stroke-width", "2");
+        star.setAttribute("stroke-linejoin", "round");
+        g.appendChild(star);
+
+        // Cute glowing inner highlight
+        const shine = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        shine.setAttribute("cx", "10");
+        shine.setAttribute("cy", "10");
+        shine.setAttribute("r", "2.5");
+        shine.setAttribute("fill", "#FFF");
+        shine.setAttribute("opacity", "0.9");
+        g.appendChild(shine);
+
+        // Cute face inside star
+        const eye1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        eye1.setAttribute("cx", "11"); eye1.setAttribute("cy", "14"); eye1.setAttribute("r", "1.2"); eye1.setAttribute("fill", border);
+        g.appendChild(eye1);
+
+        const eye2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        eye2.setAttribute("cx", "17"); eye2.setAttribute("cy", "14"); eye2.setAttribute("r", "1.2"); eye2.setAttribute("fill", border);
+        g.appendChild(eye2);
+
+        const mouth = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        mouth.setAttribute("d", "M 13 16 Q 14 17 15 16");
+        mouth.setAttribute("stroke", border);
+        mouth.setAttribute("stroke-width", "1");
+        mouth.setAttribute("fill", "none");
+        g.appendChild(mouth);
+
+        const cheek1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        cheek1.setAttribute("cx", "9"); cheek1.setAttribute("cy", "15.5"); cheek1.setAttribute("r", "1"); cheek1.setAttribute("fill", "#FFAEBC");
+        g.appendChild(cheek1);
+
+        const cheek2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        cheek2.setAttribute("cx", "19"); cheek2.setAttribute("cy", "15.5"); cheek2.setAttribute("r", "1"); cheek2.setAttribute("fill", "#FFAEBC");
+        g.appendChild(cheek2);
+      }
+      return g;
+    }
+
+    // Missions Control Logic
+    function loadMission(num) {
+      activeMissionNum = num;
+      const m = missions[num];
+      
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`m-btn-${i}`);
+        if (i === num) {
+          btn.className = "py-1 rounded-full border-2 border-[#FFAEBC] bg-[#FFE5EC] text-[#FF85A1] font-bold text-[10px] shadow-sm";
+        } else {
+          btn.className = "py-1 rounded-full border border-slate-200 text-slate-500 font-bold text-[10px]";
+        }
+      }
+
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-desc').innerHTML = m.desc;
+      document.getElementById('mission-input-val').value = m.opValue;
+      document.getElementById('mission-status').textContent = "도전 중!";
+      document.getElementById('mission-status').className = "font-bold text-amber-500 animate-pulse";
+
+      leftWeight = m.left;
+      rightWeight = m.right;
+
+      setMissionOpType(m.operation);
+      updateScaleUI();
+    }
+
+    function setMissionOpType(op) {
+      selectedMissionOp = op;
+      const ops = ['add', 'sub', 'mul', 'div'];
+      ops.forEach(o => {
+        const btn = document.getElementById(`m-act-${o}`);
+        if (o === op) {
+          btn.className = "flex-grow bg-[#FFAEBC] text-white py-1.5 rounded-lg text-[10px] font-black shadow-sm border border-[#FF85A1]";
+        } else {
+          btn.className = "flex-1 bg-slate-100 hover:bg-slate-200 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all";
+        }
+      });
+    }
+
+    function applyMissionAction(op) {
+      setMissionOpType(op);
+    }
+
+    function executeMissionAction() {
+      const val = parseFloat(document.getElementById('mission-input-val').value);
+      if (isNaN(val) || val <= 0) {
+        showCustomAlert("앗!", "마법의 알맞은 수치를 입력해 주세요.", "error");
+        return;
+      }
+
+      if (selectedMissionOp === 'div' && val === 0) {
+        showCustomAlert("예외 발생!", "0으로 나누기는 등식의 나라에서 일어날 수 없어요.", "error");
+        return;
+      }
+
+      leftWeight = performMath(leftWeight, selectedMissionOp, val);
+      rightWeight = performMath(rightWeight, selectedMissionOp, val);
+
+      let opSymbol = { 'add': '+', 'sub': '-', 'mul': '×', 'div': '÷' }[selectedMissionOp];
+      writeLog(`[양변에 동시에 ${opSymbol} ${val}] 마법을 적용했습니다.`);
+      updateScaleUI();
+    }
+
+    function checkMissionStatus() {
+      const tolerance = 0.01;
+      const m = missions[activeMissionNum];
+      
+      if (activeMissionNum === 3) {
+        if (leftWeight === rightWeight) {
+          document.getElementById('mission-status').textContent = "기적이 일어났어요! 🎉";
+          document.getElementById('mission-status').className = "font-extrabold text-emerald-600";
+          showCustomAlert("기적을 만드셨네요!", "혹시 양변에 다른 수식을 적용하셨나요? 같은 조작만으로는 불평등을 해결할 수 없음을 이해했습니다.", "success");
+        } else {
+          document.getElementById('mission-status').textContent = "불평등 확인 완료! 💡";
+          document.getElementById('mission-status').className = "font-extrabold text-[#755139]";
+          document.getElementById('tip-content').textContent = "놀라워요! 처음부터 균형이 깨진 상태(10 ≠ 6)에서는 양쪽에 동일하게 마법을 부려도 평형을 맞출 수 없음을 직접 알아차리셨군요.";
+        }
+        return;
+      }
+
+      const targetL = m.targetLeft;
+      const targetR = m.targetRight;
+
+      if (Math.abs(leftWeight - targetL) < tolerance && Math.abs(rightWeight - targetR) < tolerance) {
+        document.getElementById('mission-status').textContent = "클리어 완료! ✨";
+        document.getElementById('mission-status').className = "font-extrabold text-emerald-600";
+        showCustomAlert("미션 대성공!", `양변에 공평한 조작을 가하여 평형 가치인 ${targetL}을(를) 유지해 냈습니다!`, "success");
+      }
+    }
+
+    function showCustomAlert(title, desc, type) {
+      const modal = document.getElementById('modal-alert');
+      const mTitle = document.getElementById('modal-title');
+      const mDesc = document.getElementById('modal-desc');
+      const iconBg = document.getElementById('modal-icon-bg');
+      const icon = document.getElementById('modal-icon');
+
+      mTitle.textContent = title;
+      mDesc.textContent = desc;
+
+      if (type === 'success') {
+        iconBg.className = "p-3 rounded-full bg-[#E8F5E9] text-[#2E7D32]";
+        icon.setAttribute("data-lucide", "check-circle");
+      } else if (type === 'error') {
+        iconBg.className = "p-3 rounded-full bg-[#FFEBEE] text-[#C62828]";
+        icon.setAttribute("data-lucide", "frown");
+      } else {
+        iconBg.className = "p-3 rounded-full bg-[#EBF8FF] text-[#0077B6]";
+        icon.setAttribute("data-lucide", "cookie");
+      }
+
+      lucide.createIcons();
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-alert').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
